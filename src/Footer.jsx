@@ -8,7 +8,8 @@ export default function Footer() {
         Code stays in your browser
       </span>
       <div>
-        Powered by <a href="https://prettier.io/">Prettier</a> and{' '}
+        <a href="#guide">Formatting guide</a> · Powered by{' '}
+        <a href="https://prettier.io/">Prettier</a> and{' '}
         <a href="https://codemirror.net/">CodeMirror</a>
         {' · '}
         <a href="https://jenkins.io/">Jenkins</a> logo under{' '}

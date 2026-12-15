@@ -1,72 +1,109 @@
 <!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jenkinsfile Formatter – Format Jenkins Pipelines Online</title>
+    <meta
+      name="description"
+      content="Format a Jenkinsfile online with 2 or 4 spaces. Preview and copy your Groovy pipeline code for free. Formatting runs in your browser without uploading your code."
+    />
+    <meta name="google-site-verification" content="0Jl0RXGxYRe7VMoVwGQiOMz6nNa-ASE9LrZGliweT6k" />
+    <link rel="canonical" href="https://jenkinsfileformatter.vercel.app/" />
+    <link rel="describedby" href="/llms.txt" type="text/plain" />
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://jenkinsfileformatter.vercel.app/" />
+    <meta property="og:site_name" content="Jenkinsfile Formatter" />
+    <meta property="og:title" content="Jenkinsfile Formatter – Format Jenkins Pipelines Online" />
+    <meta
+      property="og:description"
+      content="Preview and copy your Jenkinsfile with 2 or 4 spaces. Format Groovy pipeline code locally in your browser."
+    />
+    <meta property="og:image" content="https://jenkinsfileformatter.vercel.app/logo.png" />
+    <meta property="og:image:alt" content="Jenkins logo" />
+    <meta name="twitter:card" content="summary" />
 
-  <!-- Primary Meta Tags -->
-  <title>Jenkinsfile Formatter - Online Free Jenkinsfile Code Formatter / Beautifier</title>
-  <meta name="title" content="Jenkinsfile Formatter - Online Free Jenkinsfile Code Formatter / Beautifier" />
-  <meta name="description"
-    content="Free online Jenkinsfile formatter &amp; beautifier. Format, indent, and beautify your Jenkinsfile / Groovy pipeline code instantly in your browser. Supports 2-space and 4-space indentation. No server upload - your code stays local. / 免费在线 Jenkinsfile 格式化工具，支持 2/4 空格缩进，代码完全本地处理，不上传服务器。" />
-  <meta name="keywords"
-    content="Jenkinsfile formatter, Jenkinsfile beautifier, Jenkinsfile online, format Jenkinsfile, Jenkins pipeline formatter, Groovy formatter, code formatter, Jenkinsfile 格式化, Jenkinsfile 美化, 在线 Jenkinsfile 格式化" />
-  <meta name="author" content="Jenkinsfile Formatter" />
-  <meta name="robots" content="index, follow" />
-  <meta name="googlebot" content="index, follow" />
-  <meta name="google-site-verification" content="0Jl0RXGxYRe7VMoVwGQiOMz6nNa-ASE9LrZGliweT6k" />
-
-  <!-- Canonical URL -->
-  <link rel="canonical" href="https://jenkinsfileformatter.cnb.run/" />
-
-  <!-- Open Graph / Facebook -->
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://jenkinsfileformatter.vercel.app/" />
-  <meta property="og:title" content="Jenkinsfile Formatter - Online Free Jenkinsfile Code Formatter" />
-  <meta property="og:description"
-    content="Free online Jenkinsfile formatter &amp; beautifier. Format, indent, and beautify your Jenkinsfile pipeline code instantly. No server upload. / 免费在线 Jenkinsfile 格式化工具。" />
-  <meta property="og:image" content="https://jenkinsfileformatter.vercel.app/logo.png" />
-    <meta property="og:image:width" content="64" />
-    <meta property="og:image:height" content="64" />
-  <meta property="og:site_name" content="Jenkinsfile Formatter" />
-  <meta property="og:locale" content="en_US" />
-
-  <!-- Twitter -->
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:url" content="https://jenkinsfileformatter.vercel.app/" />
-  <meta name="twitter:title" content="Jenkinsfile Formatter - Online Free Jenkinsfile Code Formatter" />
-  <meta name="twitter:description"
-    content="Free online Jenkinsfile formatter &amp; beautifier. Format and beautify your Jenkinsfile pipeline code instantly. / 免费在线 Jenkinsfile 格式化工具。" />
-  <meta name="twitter:image" content="https://jenkinsfileformatter.vercel.app/logo.png" />
-
-  <!-- Icons -->
-  <link rel="icon" type="image/png" href="/logo.png" />
-  <link rel="apple-touch-icon" href="/logo.png" />
-
-  <!-- Structured Data / JSON-LD -->
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Jenkinsfile Formatter",
-      "url": "https://jenkinsfileformatter.vercel.app/",
-      "description": "Free online Jenkinsfile formatter and beautifier. Format your Jenkinsfile pipeline code instantly in your browser. / 免费在线 Jenkinsfile 格式化工具。",
-      "applicationCategory": "DeveloperApplication",
-      "operatingSystem": "All",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      },
-      "browserRequirements": "Requires JavaScript"
-    }
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "@id": "https://jenkinsfileformatter.vercel.app/#app",
+        "name": "Jenkinsfile Formatter",
+        "url": "https://jenkinsfileformatter.vercel.app/",
+        "description": "Format Jenkinsfile and Groovy pipeline code in your browser with 2 or 4 spaces of indentation.",
+        "inLanguage": "en",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "featureList": [
+          "2-space or 4-space indentation",
+          "Local formatting",
+          "Groovy syntax highlighting",
+          "Live preview"
+        ]
+      }
     </script>
-</head>
-
-<body>
-  <div id="root"></div>
-  <script type="module" src="/src/main.jsx"></script>
-</body>
-
+  </head>
+  <body>
+    <div id="root">
+      <div class="intro">
+        <h1>Jenkinsfile Formatter</h1>
+        <p>
+          Format a Jenkins pipeline online with 2 or 4 spaces of indentation, directly in your
+          browser.
+        </p>
+        <noscript>Enable JavaScript to edit code, or read the example below.</noscript>
+      </div>
+    </div>
+    <article id="guide" aria-labelledby="guide-title" tabindex="-1">
+      <h2 id="guide-title">How to format a Jenkinsfile online</h2>
+      <p>
+        Paste your Jenkinsfile into <strong>Input</strong>. Choose <strong>2 spaces</strong> or
+        <strong>4 spaces</strong> to change the indentation in <strong>Output</strong> without
+        replacing your original code. Review the preview, then select <strong>Copy</strong>.
+      </p>
+      <p>
+        The preview updates as you type. To format immediately, press <kbd>Ctrl + Enter</kbd> on
+        Windows or Linux, or <kbd>⌘ + Enter</kbd> on macOS.
+      </p>
+      <h3>Jenkins Declarative Pipeline example</h3>
+      <p>
+        This example uses two spaces per level. The <code>sh</code> step runs inside
+        <code>steps</code>, four levels below <code>pipeline</code>. Switching to four spaces moves
+        it from 8 to 16 leading spaces.
+      </p>
+      <pre><code>pipeline {
+  agent any
+  stages {
+    stage('Test') {
+      steps {
+        sh 'npm test'
+      }
+    }
+  }
+}</code></pre>
+      <h3>Does formatting validate my Jenkinsfile?</h3>
+      <p>
+        The formatter adjusts Groovy layout. It does not run your pipeline or check which steps your
+        Jenkins plugins support. Review multiline shell scripts and compare your pipeline with the
+        <a href="https://www.jenkins.io/doc/book/pipeline/syntax/"
+          >Jenkins Pipeline syntax reference</a
+        >
+        before committing.
+      </p>
+      <h3>Where is my code stored?</h3>
+      <p>
+        Formatting runs locally in a browser worker. The editor saves your input in this browser’s
+        local storage so you can resume after a reload. On a shared computer, select
+        <strong>Clear</strong> before leaving to remove the saved input.
+      </p>
+      <a href="#root">Back to Jenkinsfile Formatter ↑</a>
+    </article>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>

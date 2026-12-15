@@ -1,0 +1,17 @@
+# Jenkinsfile Formatter
+
+> Free browser tool for formatting Jenkinsfile and Groovy pipeline code with 2 or 4 spaces of indentation.
+
+Paste code into Input, choose an indentation width, review Output and select Copy. The interactive editor requires JavaScript. Formatting runs locally. The browser saves input in local storage until it is cleared or replaced.
+
+The tool does not execute pipelines or validate Jenkins plugin availability. Review multiline shell scripts before committing changes.
+
+## Resources
+
+- [Jenkinsfile Formatter](https://jenkinsfileformatter.vercel.app/): Online editor and live preview.
+- [Formatting guide](https://jenkinsfileformatter.vercel.app/#guide): Declarative Pipeline example, keyboard shortcuts and storage behavior.
+- [Source code](https://github.com/dongfg/jenkinsfileformatter): React editor and browser worker.
+
+## Optional
+
+- [Jenkins Pipeline syntax](https://www.jenkins.io/doc/book/pipeline/syntax/): Official reference for Declarative and Scripted Pipelines.

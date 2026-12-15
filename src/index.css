@@ -65,3 +65,41 @@ svg {
   outline: 2px solid var(--mint);
   outline-offset: 2px;
 }
+
+#root:has(.intro) {
+  height: auto;
+  min-height: 0;
+}
+.intro,
+#guide {
+  width: min(760px, 100% - 48px);
+  margin: 0 auto;
+  padding: 40px 0;
+  line-height: 1.7;
+  font-size: 16px;
+}
+#guide {
+  border-top: 1px solid var(--border);
+}
+#guide h2 {
+  font-size: 24px;
+}
+#guide h3 {
+  margin: 28px 0 8px;
+}
+#guide a {
+  color: var(--mint);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#guide pre {
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: light-dark(white, #141a24);
+  overflow-x: auto;
+}
+#guide kbd {
+  display: inline-block;
+  margin: 0;
+}

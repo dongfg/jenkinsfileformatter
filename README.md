@@ -64,3 +64,7 @@ pnpm preview
 ```
 
 The [Jenkins](https://www.jenkins.io/) logo shown in the app and screenshots is licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+
+## Search indexing
+
+After a successful Vercel production deployment, [Notify IndexNow](.github/workflows/indexnow.yml) verifies the public ownership file and submits the homepage to [IndexNow](https://www.indexnow.org/documentation). Preview deployments are skipped. A successful submission confirms receipt, not indexing. If the canonical domain changes, update the workflow's site URL alongside the sitemap and page metadata.

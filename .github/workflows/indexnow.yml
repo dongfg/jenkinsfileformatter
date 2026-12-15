@@ -1,0 +1,42 @@
+name: Notify IndexNow
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  notify:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment.environment == 'Production' &&
+       github.event.deployment_status.state == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      SITE: https://jenkinsfileformatter.vercel.app
+      # Public proof of ownership, served verbatim at the site root.
+      INDEXNOW_KEY: d64ec0c54715b2dfd1c49ea04a900d0e
+    steps:
+      - name: Verify the production key and submit the homepage
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in {1..8}; do
+            if [[ "$(curl -fsS --max-time 8 "$SITE/$INDEXNOW_KEY.txt")" == "$INDEXNOW_KEY" ]]; then
+              break
+            fi
+            if [[ "$attempt" == 8 ]]; then
+              echo "Production key verification failed"
+              exit 1
+            fi
+            sleep 5
+          done
+          status=$(curl -sS --max-time 30 -o "$RUNNER_TEMP/indexnow-response" -w '%{http_code}' \
+            --get https://api.indexnow.org/indexnow \
+            --data-urlencode "url=$SITE/" --data-urlencode "key=$INDEXNOW_KEY")
+          echo "IndexNow returned HTTP $status"
+          case "$status" in
+            200|202) ;;
+            *) exit 1 ;;
+          esac

@@ -1,69 +1,243 @@
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useLayoutEffect,
+  useSyncExternalStore,
+} from 'react'
+import { Braces, Check, Copy, FileCode2, FileText, Trash2 } from 'lucide-react'
 import Header from './Header'
 import Footer from './Footer'
 import './App.css'
-import { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import { Helmet } from 'react-helmet-async';
 
-// Lazy-load the Editor (Monaco ~920KB + Prettier ~500KB) to avoid blocking first paint
-const MyEditor = lazy(() => import('./Editor'));
+const Editor = lazy(() => import('./Editor'))
+const sample = `pipeline {
+agent any
 
-// Skeleton placeholder shown while the editor bundle loads
-function EditorSkeleton() {
-  return (
-    <div className="editor-skeleton">
-      <div className="skeleton-panel">
-        <div className="skeleton-panel-title">Input / 输入</div>
-        <div className="skeleton-panel-body">
-          <div className="skeleton-shimmer" />
-        </div>
-      </div>
-      <div className="skeleton-panel">
-        <div className="skeleton-panel-title">Output / 输出</div>
-        <div className="skeleton-panel-body">
-          <div className="skeleton-shimmer" />
-        </div>
-      </div>
-    </div>
-  );
+stages {
+stage('Build') {
+steps {
+echo 'Building application…'
+sh 'npm ci'
+}
+}
+stage('Test') {
+steps {
+sh 'npm test'
+}
+}
 }
 
-function App() {
-  const [indent, setIndent] = useState(2);
-  const editorRef = useRef(null);
+post {
+always {
+echo 'Pipeline finished'
+}
+}
+}`
 
+function usePreference(key, fallback) {
+  const [value, setValue] = useState(() => {
+    try {
+      return localStorage.getItem(key) ?? fallback
+    } catch {
+      return fallback
+    }
+  })
   useEffect(() => {
-    setIndent(parseInt(localStorage.getItem("indent") || 2))
-  }, [])
+    try {
+      localStorage.setItem(key, value)
+    } catch {
+      /* Editing still works when browser storage is unavailable. */
+    }
+  }, [key, value])
+  return [value, setValue]
+}
 
+function Panel({ dark, title, icon, value, children, indent, onChange, status }) {
+  const lines = value ? value.split('\n').length : 0
   return (
-    <>
-      <Helmet>
-        <html lang="en" />
-        <title>Jenkinsfile Formatter - Online Free Jenkinsfile Code Formatter / Beautifier</title>
-        <meta name="description" content="Free online Jenkinsfile formatter &amp; beautifier. Format, indent, and beautify your Jenkinsfile / Groovy pipeline code instantly in your browser. Supports 2-space and 4-space indentation. No server upload - your code stays local. / 免费在线 Jenkinsfile 格式化工具，支持 2/4 空格缩进，代码完全本地处理，不上传服务器。" />
-        <meta name="keywords" content="Jenkinsfile formatter, Jenkinsfile beautifier, Jenkinsfile online, format Jenkinsfile, Jenkins pipeline formatter, Groovy formatter, code formatter, Jenkinsfile 格式化, Jenkinsfile 美化, 在线 Jenkinsfile 格式化" />
-        <link rel="canonical" href="https://jenkinsfileformatter.cnb.run/" />
-      </Helmet>
-      <div className='container'>
-        <Header
-          value={{ indent }}
-          onChange={(v) => {
-            setIndent(v.indent)
-            localStorage.setItem("indent", v.indent)
-          }}
-          onFormat={() => {
-            editorRef.current?.format();
-          }}
-        />
-        <main>
-          <Suspense fallback={<EditorSkeleton />}>
-            <MyEditor ref={editorRef} indent={indent} />
-          </Suspense>
-        </main>
-        <Footer />
+    <section>
+      <div className="bar">
+        <h2>
+          {icon}
+          {title}
+        </h2>
+        {children}
       </div>
-    </>
+      <Suspense fallback={<div className="editor">Loading editor…</div>}>
+        <Editor dark={dark} value={value} indent={indent} onChange={onChange} />
+      </Suspense>
+      <div className="status">
+        <span>
+          {lines} {lines === 1 ? 'line' : 'lines'} · {value.length.toLocaleString()} chars
+        </span>
+        <span role="status">{status}</span>
+      </div>
+    </section>
   )
 }
 
-export default App
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
+function subscribeTheme(listener) {
+  systemTheme.addEventListener('change', listener)
+  return () => systemTheme.removeEventListener('change', listener)
+}
+
+export default function App() {
+  const [theme, setTheme] = usePreference('theme', 'system')
+  const systemDark = useSyncExternalStore(subscribeTheme, () => systemTheme.matches)
+  const dark = theme === 'system' ? systemDark : theme === 'dark'
+  useLayoutEffect(() => {
+    document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+  }, [dark])
+
+  const [code, setCode] = usePreference('content', sample)
+  const [size, setSize] = usePreference('indent', '2')
+  const indent = Number(size) === 4 ? 4 : 2
+  const [result, setResult] = useState(null)
+  const [stale, setStale] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [copyLabel, setCopyLabel] = useState('Copy')
+  const worker = useRef(null)
+  const latest = useRef(0)
+  const timer = useRef(null)
+  const empty = !code.trim()
+  const output = result?.[indent] || ''
+
+  const format = useCallback(() => {
+    if (empty) return
+    clearTimeout(timer.current)
+    setBusy(true)
+    worker.current.postMessage({ code, id: ++latest.current })
+  }, [code, empty])
+
+  useEffect(() => {
+    const instance = new Worker(new URL('./format.worker.js', import.meta.url), { type: 'module' })
+    worker.current = instance
+    instance.onmessage = ({ data }) => {
+      if (data.id !== latest.current) return
+      setStale(false)
+      setResult(data)
+      setBusy(false)
+    }
+    instance.onerror = () => {
+      setResult({ error: 'Formatter unavailable. Reload to retry.' })
+      setBusy(false)
+    }
+    return () => instance.terminate()
+  }, [])
+
+  useEffect(() => {
+    timer.current = setTimeout(format, 350)
+    function shortcut(event) {
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+        event.preventDefault()
+        format()
+      }
+    }
+    window.addEventListener('keydown', shortcut, true)
+    return () => {
+      clearTimeout(timer.current)
+      window.removeEventListener('keydown', shortcut, true)
+    }
+  }, [format])
+
+  const change = useCallback(
+    (value) => {
+      latest.current++
+      setBusy(false)
+      setCode(value)
+      setStale(Boolean(value.trim()))
+      if (!value.trim()) setResult(null)
+      setCopyLabel('Copy')
+    },
+    [setCode],
+  )
+
+  useEffect(() => {
+    if (copyLabel === 'Copy') return
+    const reset = setTimeout(() => setCopyLabel('Copy'), 1600)
+    return () => clearTimeout(reset)
+  }, [copyLabel])
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(output)
+      setCopyLabel('Copied')
+    } catch {
+      setCopyLabel('Copy failed')
+    }
+  }
+
+  return (
+    <>
+      <Header
+        theme={theme}
+        setTheme={setTheme}
+        indent={indent}
+        setIndent={(next) => {
+          setSize(next)
+          setCopyLabel('Copy')
+          if ((!result || stale) && !busy) format()
+        }}
+        format={format}
+        empty={empty}
+        busy={busy}
+      />
+      <main>
+        <Panel
+          dark={dark}
+          title="Input"
+          icon={<FileCode2 />}
+          value={code}
+          indent={indent}
+          onChange={change}
+          status="Groovy"
+        >
+          {code ? (
+            <button onClick={() => change('')}>
+              <Trash2 />
+              Clear
+            </button>
+          ) : (
+            <button onClick={() => change(sample)}>
+              <FileText />
+              Load example
+            </button>
+          )}
+        </Panel>
+        <Panel
+          dark={dark}
+          title="Output"
+          icon={<Braces />}
+          value={output}
+          indent={indent}
+          status={
+            stale
+              ? 'Updating…'
+              : result?.error ||
+                (output ? (
+                  <>
+                    <Check />
+                    Formatted · {indent} spaces
+                  </>
+                ) : empty ? (
+                  'Read only'
+                ) : (
+                  'Formatting…'
+                ))
+          }
+        >
+          <button disabled={!output || stale} onClick={copy}>
+            {copyLabel === 'Copied' ? <Check /> : <Copy />}
+            {copyLabel}
+          </button>
+        </Panel>
+      </main>
+      <Footer />
+    </>
+  )
+}
